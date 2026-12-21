@@ -134,6 +134,7 @@ try {
     New-Item -ItemType Directory -Force $PanelDir | Out-Null
     $x = Join-Path $work 'painel'; Expand-Archive (Join-Path $Pkg 'painel.zip') $x -Force
     Copy-Item (Join-Path $x 'PainelSkills.ps1'), (Join-Path $x 'biblioteca.ps1') $PanelDir -Force
+    Copy-Item (Join-Path $Pkg 'PainelSkills.exe') $PanelDir -Force   # abre o painel sem terminal
     $regPath = Join-Path $PanelDir 'registro.json'
     if (Test-Path $regPath) { Ok 'Mantive o registro.json que já existia (seus apps e plugins).' }
     else {
@@ -251,15 +252,16 @@ try {
 
     # 9 ------------------------------------------------------------------
     Passo 'Atalhos'
-    $target = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $args0  = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$(Join-Path $PanelDir 'PainelSkills.ps1')`""
+    # O atalho abre PainelSkills.exe, que roda o painel sem nenhuma janela de terminal
+    $target = Join-Path $PanelDir 'PainelSkills.exe'
+    $args0  = ''
     $places = if ($Teste) { @(Join-Path $Raiz 'Desktop') } else { @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) }
     $ws = New-Object -ComObject WScript.Shell
     foreach ($d in $places) {
         New-Item -ItemType Directory -Force $d | Out-Null
         $sc = $ws.CreateShortcut((Join-Path $d 'Painel de Skills Claude.lnk'))
         $sc.TargetPath = $target; $sc.Arguments = $args0; $sc.WorkingDirectory = $PanelDir
-        $sc.IconLocation = "$env:SystemRoot\System32\imageres.dll,109"; $sc.Description = 'Liga e desliga plugins, skills e apps do Claude Code'
+        $sc.IconLocation = "$target,0"; $sc.Description = 'Liga e desliga plugins, skills e apps do Claude Code'
         $sc.Save(); Ok "Atalho em $d"
     }
 
@@ -293,7 +295,7 @@ try {
     Write-Host '  2. Para publicar a sua biblioteca, entre no GitHub uma vez: gh auth login'
     Write-Host '  3. Os apps de desktop ficam no painel, em Apps > Instalar.'
     Write-Host "  Log: $Log" -ForegroundColor DarkGray
-    if (-not $Teste -and -not $Silencioso -and (Pergunta 'Abrir o painel agora?')) { Start-Process $target -ArgumentList $args0 }
+    if (-not $Teste -and -not $Silencioso -and (Pergunta 'Abrir o painel agora?')) { Start-Process $target }
     $code = 0
 }
 catch {

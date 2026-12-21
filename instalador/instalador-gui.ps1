@@ -215,8 +215,8 @@ $ui.BtnMain.Add_Click({
         'welcome' { Start-Install }
         'end' {
             if ($ui.ChkOpen.IsChecked -and $ui.ChkOpen.Visibility -eq 'Visible' -and -not $Teste) {
-                $panel = Join-Path $Raiz 'tools\painel-skills\PainelSkills.ps1'
-                Start-Process $PS -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$panel`"" -WindowStyle Hidden
+                $panelExe = Join-Path $Raiz 'tools\painel-skills\PainelSkills.exe'
+                if (Test-Path $panelExe) { Start-Process $panelExe }
             }
             $w.Close()
         }

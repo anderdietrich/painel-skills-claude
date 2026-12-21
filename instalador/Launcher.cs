@@ -10,8 +10,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Instalar Painel de Skills")]
 [assembly: AssemblyProduct("Painel de Skills do Claude")]
 [assembly: AssemblyDescription("Instalador do Painel de Skills do Claude Code")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
 
 class Launcher {
     const string Title = "Instalar Painel de Skills";

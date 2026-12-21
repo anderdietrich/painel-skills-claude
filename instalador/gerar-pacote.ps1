@@ -41,17 +41,24 @@ Push-Location $Market
 tar -a -c -f $pluginsZip --exclude '*.bak' --exclude 'desktop.ini' --exclude '.git' .claude-plugin plugins
 Pop-Location
 
+# Abridor do painel (.exe sem terminal)
+$csc = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+$panelExe = Join-Path $Pkg 'PainelSkills.exe'
+& $csc /nologo /target:winexe /optimize+ /codepage:65001 "/win32icon:$(Join-Path $Here 'icone.ico')" /r:System.Windows.Forms.dll "/out:$panelExe" (Join-Path $Here 'PainelLauncher.cs')
+if ($LASTEXITCODE -ne 0) { throw 'A compilação do PainelSkills.exe falhou.' }
+
 # Plugins do marketplace local que ficam ligados (a biblioteca pessoal não entra)
 $settings = [IO.File]::ReadAllText((Join-Path $env:USERPROFILE '.claude\settings.json')).TrimStart([char]0xFEFF) | ConvertFrom-Json
 $enabled = [ordered]@{}
 foreach ($e in $settings.enabledPlugins.PSObject.Properties) { if ($e.Name -match '@skills-locais$') { $enabled[$e.Name] = [bool]$e.Value } }
 
 $manifest = [ordered]@{
-    versao   = '1.0.1'
+    versao   = '1.0.2'
     gerado   = (Get-Date).ToString('yyyy-MM-dd HH:mm')
     arquivos = [ordered]@{
         'painel.zip'  = (Get-FileHash $panelZip).Hash.ToLower()
         'plugins.zip' = (Get-FileHash $pluginsZip).Hash.ToLower()
+        'PainelSkills.exe' = (Get-FileHash $panelExe).Hash.ToLower()
     }
     node   = [ordered]@{ version = 'v26.15.1'; url = 'https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip'; sha256 = 'd2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e' }
     gh     = [ordered]@{ version = '2.108.0'; url = 'https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_amd64.zip'; sha256 = 'fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7' }
@@ -95,7 +102,8 @@ $res = @(
     @((Join-Path $Here 'instalador-gui.ps1'), 'instalador-gui.ps1'),
     @((Join-Path $Pkg 'manifest.json'), 'pacote/manifest.json'),
     @($panelZip, 'pacote/painel.zip'),
-    @($pluginsZip, 'pacote/plugins.zip')
+    @($pluginsZip, 'pacote/plugins.zip'),
+    @($panelExe, 'pacote/PainelSkills.exe')
 ) | ForEach-Object { "/resource:`"$($_[0])`",$($_[1])" }
 & $csc /nologo /target:winexe /optimize+ /codepage:65001 "/win32icon:$(Join-Path $Here 'icone.ico')" /r:System.Windows.Forms.dll "/out:$Exe" @res (Join-Path $Here 'Launcher.cs')
 if ($LASTEXITCODE -ne 0) { throw 'A compilação do .exe falhou.' }
