@@ -1,0 +1,5 @@
+instalador/pacote/
+*.exe
+*.bak
+*.log
+instalador/privado.txt

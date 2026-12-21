@@ -1,0 +1,121 @@
+{
+    "plugins":  {
+                    "emil":  {
+                                 "risco":  "Baixo",
+                                 "ref":  "82d613b",
+                                 "repo":  "emilkowalski/skills"
+                             },
+                    "interfaces":  {
+                                       "risco":  "Baixo",
+                                       "ref":  "f8457b0",
+                                       "repo":  "jakubkrehel/skills"
+                                   },
+                    "obsidian":  {
+                                     "risco":  "Baixo",
+                                     "ref":  "1.2.4",
+                                     "repo":  "kepano/obsidian-skills"
+                                 },
+                    "superpowers":  {
+                                        "risco":  "Baixo",
+                                        "ref":  "v7.1.0",
+                                        "repo":  "obra/superpowers"
+                                    },
+                    "i-have-adhd":  {
+                                        "risco":  "Baixo",
+                                        "ref":  "v0.5.0",
+                                        "repo":  "ayghri/i-have-adhd"
+                                    },
+                    "elaya-design":  {
+                                         "risco":  "Baixo",
+                                         "ref":  "456d9e0",
+                                         "repo":  "elayadesign/ai-design-skills"
+                                     },
+                    "supabase":  {
+                                     "risco":  "Médio",
+                                     "ref":  "v0.1.17",
+                                     "repo":  "supabase-community/supabase-plugin"
+                                 },
+                    "vercel":  {
+                                   "risco":  "Médio",
+                                   "ref":  "v0.58.3",
+                                   "repo":  "vercel/vercel-plugin"
+                               },
+                    "obsidian-wiki":  {
+                                          "risco":  "Médio",
+                                          "ref":  "v2026.12.5",
+                                          "repo":  "Ar9av/obsidian-wiki"
+                                      },
+                    "chrome-devtools":  {
+                                            "risco":  "Médio",
+                                            "ref":  "1.17.0",
+                                            "repo":  "ChromeDevTools/chrome-devtools-mcp"
+                                        },
+                    "andrej-karpathy-skills":  {
+                                                   "repo":  "forrestchang/andrej-karpathy-skills",
+                                                   "ref":  "2c60614",
+                                                   "risco":  "Baixo"
+                                               }
+                },
+    "apps":  [
+                 {
+                     "name":  "ArtCraft",
+                     "repo":  "storytold/artcraft",
+                     "version":  "0.41.1",
+                     "risco":  "Médio",
+                     "exe":  "%LOCALAPPDATA%\\ArtCraft\\artcraft.exe",
+                     "uninstallMatch":  "^ArtCraft$",
+                     "installer":  "%USERPROFILE%\\Downloads\\instaladores-verificados\\ArtCraft_0.41.1_x64-setup.exe",
+                     "sha256":  "fb80cad705a182fdd7bbc17bb2bd34f1bd74561c539d97e69ba6143b616ab038",
+                     "note":  "Alfa. Recomendado usar numa máquina virtual.",
+                     "tag":  "artcraft-v0.41.1"
+                 },
+                 {
+                     "name":  "VoiceStudio",
+                     "repo":  "debpalash/VoiceStudio",
+                     "version":  "0.6.1",
+                     "risco":  "Médio a alto",
+                     "exe":  "%LOCALAPPDATA%\\Programs\\VoiceStudio\\VoiceStudio.exe",
+                     "uninstallMatch":  "^VoiceStudio",
+                     "installer":  "%USERPROFILE%\\Downloads\\instaladores-verificados\\VoiceStudio-0.6.1-win-x64.exe",
+                     "sha256":  "2c56871905b4a163a348ed244fc6dd0c3ba5fb8bdefc588f66d4260ae145ae8b",
+                     "note":  "Nunca exponha a porta 3900 fora do localhost.",
+                     "tag":  "v0.6.1"
+                 },
+                 {
+                     "name":  "RustDesk",
+                     "repo":  "rustdesk/rustdesk",
+                     "version":  "1.5.5",
+                     "risco":  "Médio a alto",
+                     "exe":  "C:\\Program Files\\RustDesk\\rustdesk.exe",
+                     "uninstallMatch":  "^RustDesk",
+                     "installer":  "%USERPROFILE%\\Downloads\\instaladores-verificados\\rustdesk-1.5.5-x86_64.exe",
+                     "sha256":  "24102101febd3cecd44a31b015c36221bb21bd5369a580435252b43353888cd9",
+                     "installArgs":  "--silent-install",
+                     "admin":  true,
+                     "note":  "Ative 2FA e senha forte. Nunca instale a pedido de um desconhecido.",
+                     "tag":  "1.5.5"
+                 },
+                 {
+                     "name":  "pdfcraft",
+                     "repo":  "storytold/pdfcraft",
+                     "version":  "v0.23.2",
+                     "risco":  "Alto",
+                     "exe":  "",
+                     "uninstallMatch":  "pdfcraft",
+                     "installer":  "%USERPROFILE%\\Downloads\\instaladores-verificados\\pdfcraft-0.23.2-windows-x64.msi",
+                     "sha256":  "3cef8bbf778e67c9f923d23ab8d63ca394c1fc2314bdb51a83d9248154b62512",
+                     "note":  ""
+                 },
+                 {
+                     "name":  "Notepad++",
+                     "repo":  "notepad-plus-plus/notepad-plus-plus",
+                     "version":  "v8.9.9.1",
+                     "risco":  "Médio",
+                     "exe":  "C:\\Program Files (x86)\\Notepad++\\notepad++.exe",
+                     "uninstallMatch":  "^Notepad\\+\\+",
+                     "installer":  "%USERPROFILE%\\Downloads\\instaladores-verificados\\npp.8.9.9.1.Installer.exe",
+                     "sha256":  "8f6f564e628d35f20fdf0f38fa827f843c29b834c2e16f5e70091acac259df95",
+                     "note":  ""
+                 }
+             ]
+}
