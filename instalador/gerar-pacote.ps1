@@ -47,7 +47,7 @@ $enabled = [ordered]@{}
 foreach ($e in $settings.enabledPlugins.PSObject.Properties) { if ($e.Name -match '@skills-locais$') { $enabled[$e.Name] = [bool]$e.Value } }
 
 $manifest = [ordered]@{
-    versao   = '1.0.0'
+    versao   = '1.0.1'
     gerado   = (Get-Date).ToString('yyyy-MM-dd HH:mm')
     arquivos = [ordered]@{
         'painel.zip'  = (Get-FileHash $panelZip).Hash.ToLower()

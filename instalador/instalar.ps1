@@ -67,6 +67,19 @@ function Get-ClaudeCli {
     return $null
 }
 
+# Roda o claude.exe sem que o stderr pare o instalador (com ErrorActionPreference=Stop, o PowerShell 5.1 trata stderr como erro)
+function Invoke-Claude($exe, [string[]]$cliArgs) {
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        $env:CLAUDE_CODE_SYNC_PLUGIN_INSTALL = '1'
+        $out = & $exe @cliArgs 2>&1 | ForEach-Object { "$_" }
+        $code = $LASTEXITCODE
+    } catch { $out = @($_.Exception.Message); $code = 1 }
+    finally { $ErrorActionPreference = $old }
+    $text = (($out -join "`n") -replace '[^\u0020-\u007E\u00A0-\u00FF\n]', '').Trim()
+    return [pscustomobject]@{ Ok = ($code -eq 0); Text = $text }
+}
+
 $work = Join-Path $env:TEMP ("instalar-painel-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $work | Out-Null
 
@@ -207,18 +220,32 @@ try {
 
     # 8 ------------------------------------------------------------------
     Passo 'Instalar os plugins no Claude Code'
-    $cli = if ($Teste) { $null } else { Get-ClaudeCli }
-    if ($Teste) { Info '(teste) Claude não alterado.' }
+    # Teste com Claude isolado: PAINEL_TESTE_CLAUDE=1 usa a pasta .claude de teste (CLAUDE_CONFIG_DIR)
+    $testeClaude = $Teste -and $env:PAINEL_TESTE_CLAUDE -eq '1'
+    if ($testeClaude) { $env:CLAUDE_CONFIG_DIR = $Claude }
+    $cli = if ($Teste -and -not $testeClaude) { $null } else { Get-ClaudeCli }
+    if ($Teste -and -not $testeClaude) { Info '(teste) Claude não alterado.' }
     elseif (-not $cli) { Aviso 'Não achei o Claude Code. Abra o app do Claude, entre na aba Code uma vez e rode este instalador de novo.' }
     else {
         Info "Claude Code: $cli"
-        & $cli plugin marketplace update 2>&1 | Out-Null
-        $installed = (& $cli plugin list 2>&1 | Out-String)
+        # Num PC novo, a entrada em extraKnownMarketplaces não basta: o marketplace precisa ser adicionado no Claude.
+        $mkts = [ordered]@{ 'skills-locais' = $Market }
+        if ($LibRoot -and (Test-Path (Join-Path $LibRoot '.claude-plugin\marketplace.json'))) { $mkts['minhas-skills'] = $LibRoot }
+        $known = (Invoke-Claude $cli @('plugin', 'marketplace', 'list')).Text
+        foreach ($m in $mkts.Keys) {
+            if ($known -match "(?m)\b$([regex]::Escape($m))\b") {
+                $r = Invoke-Claude $cli @('plugin', 'marketplace', 'update', $m)
+            } else {
+                $r = Invoke-Claude $cli @('plugin', 'marketplace', 'add', $mkts[$m])
+            }
+            if ($r.Ok) { Ok "Marketplace $m pronto." } else { Aviso "Marketplace ${m}: $($r.Text)" }
+        }
+        $installed = (Invoke-Claude $cli @('plugin', 'list')).Text
         foreach ($e in $s.enabledPlugins.PSObject.Properties) {
             if ($e.Name -notmatch '@(skills-locais|minhas-skills)$') { continue }
             if ($installed -match [regex]::Escape("> $($e.Name)")) { Info "$($e.Name): já instalado"; continue }
-            $out = (& $cli plugin install $e.Name --scope user 2>&1 | Out-String).Trim()
-            if ($out -match 'Successfully') { Ok $e.Name } else { Aviso "$($e.Name): $out" }
+            $r = Invoke-Claude $cli @('plugin', 'install', $e.Name, '--scope', 'user')
+            if ($r.Ok -or $r.Text -match 'Successfully|already installed') { Ok $e.Name } else { Aviso "$($e.Name): $($r.Text)" }
         }
     }
 
